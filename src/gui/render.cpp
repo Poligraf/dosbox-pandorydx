@@ -21,6 +21,7 @@
 #include <sys/types.h>
 #include <assert.h>
 #include <math.h>
+#include <string.h>
 
 #include "dosbox.h"
 #include "video.h"
@@ -123,12 +124,18 @@ static void RENDER_StartLineHandler(const void * s) {
 
 static void RENDER_FinishLineHandler(const void * s) {
 	if (s) {
+#ifdef PANDORY_DX
+		/* The source line need not be aligned (the crash on the device: GCC turned the loop below into
+		 * vld1.64 [r0:64], which faults on a pointer that is only 2-byte aligned). memcpy has no such assumption. */
+		memcpy(render.scale.cacheRead, s, render.src.start * sizeof(Bitu));
+#else
 		const Bitu *src = (Bitu*)s;
 		Bitu *cache = (Bitu*)(render.scale.cacheRead);
 		for (Bits x=render.src.start;x>0;) {
 			cache[0] = src[0];
 			x--; src++; cache++;
 		}
+#endif
 	}
 	render.scale.cacheRead += render.scale.cachePitch;
 }

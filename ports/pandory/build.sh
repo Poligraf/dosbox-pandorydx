@@ -25,7 +25,7 @@ cd "$OUT"
 # configure through a relative link, so no build-machine path ends up in the binary (assert's __FILE__)
 ln -sfn "$SRC" srcdir
 if [ ! -f Makefile ]; then
-  PATH="$OUT/tools:$PATH" ./srcdir/configure --host=arm-linux-gnueabihf --build=x86_64-pc-linux-gnu \
+  SDL_CONFIG="$OUT/tools/sdl-config" PATH="$OUT/tools:$PATH" ./srcdir/configure --host=arm-linux-gnueabihf --build=x86_64-pc-linux-gnu \
     --disable-sdltest --disable-alsatest --disable-opengl --disable-debug \
     CC="$TC-gcc" CXX="$TC-g++" RANLIB="$TC-ranlib" AR="$TC-ar" STRIP="$TC-strip" \
     CFLAGS="$COMMON" CXXFLAGS="$COMMON" \
