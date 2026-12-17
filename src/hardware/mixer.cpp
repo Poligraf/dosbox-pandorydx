@@ -48,6 +48,9 @@
 #include "mapper.h"
 #include "hardware.h"
 #include "programs.h"
+#if defined(PANDORY_DX)
+#include "pandory.h"
+#endif
 
 #define MIXER_SSIZE 4
 #define MIXER_SHIFT 14
@@ -383,12 +386,18 @@ static void MIXER_MixData(Bitu needed) {
 }
 
 static void MIXER_Mix(void) {
+#if defined(PANDORY_DX)
+	PANDORY_MixBegin();
+#endif
 	SDL_LockAudio();
 	MIXER_MixData(mixer.needed);
 	mixer.tick_remain+=mixer.tick_add;
 	mixer.needed+=(mixer.tick_remain>>MIXER_SHIFT);
 	mixer.tick_remain&=MIXER_REMAIN;
 	SDL_UnlockAudio();
+#if defined(PANDORY_DX)
+	PANDORY_MixEnd();
+#endif
 }
 
 static void MIXER_Mix_NoSound(void) {
@@ -515,6 +524,13 @@ static void SDLCALL MIXER_CallBack(void * userdata, Uint8 *stream, int len) {
 		}
 	}
 }
+
+#if defined(PANDORY_DX)
+void MIXER_SetMaster(float volume) {
+	mixer.mastervol[0]=mixer.mastervol[1]=volume;
+	for (MixerChannel * chan=mixer.channels;chan;chan=chan->next) chan->UpdateVolume();
+}
+#endif
 
 static void MIXER_Stop(Section* sec) {
 }
@@ -659,6 +675,9 @@ void MIXER_Init(Section* sec) {
 		mixer.tick_add=(mixer.freq << MIXER_SHIFT)/1000;
 		TIMER_AddTickHandler(MIXER_Mix);
 		SDL_PauseAudio(0);
+#if defined(PANDORY_DX)
+		fprintf(stderr,"audio: opened, %d Hz, %d frames a buffer\n",(int)obtained.freq,(int)obtained.samples);
+#endif
 	}
 	mixer.min_needed=section->Get_int("prebuffer");
 	if (mixer.min_needed>100) mixer.min_needed=100;

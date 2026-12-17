@@ -34,6 +34,9 @@
 #endif
 
 #include "cross.h"
+#if defined(PANDORY_DX)
+#include "pandory.h"
+#endif
 #include "SDL.h"
 
 #include "dosbox.h"
@@ -856,6 +859,9 @@ void GFX_EndUpdate( const Bit16u *changedLines ) {
 	if (!sdl.updating)
 		return;
 	sdl.updating=false;
+#if defined(PANDORY_DX)
+	if (changedLines) PANDORY_PresentBegin();
+#endif
 	switch (sdl.desktop.type) {
 	case SCREEN_SURFACE:
 		if (SDL_MUSTLOCK(sdl.surface)) {
@@ -887,6 +893,14 @@ void GFX_EndUpdate( const Bit16u *changedLines ) {
 				}
 				index++;
 			}
+#if defined(PANDORY_DX)
+			/* one upload instead of one per changed band: sdl12-compat uploads each rectangle separately */
+			if (rectCount > 1) {
+				SDL_Rect *first = &sdl.updateRects[0], *last = &sdl.updateRects[rectCount - 1];
+				first->h = (Bit16u)(last->y + last->h - first->y);
+				rectCount = 1;
+			}
+#endif
 			if (rectCount)
 				SDL_UpdateRects( sdl.surface, rectCount, sdl.updateRects );
 		}
@@ -954,6 +968,9 @@ void GFX_EndUpdate( const Bit16u *changedLines ) {
 	default:
 		break;
 	}
+#if defined(PANDORY_DX)
+	if (changedLines) PANDORY_PresentEnd();
+#endif
 }
 
 
@@ -1288,7 +1305,11 @@ static void GUI_StartUp(Section * sec) {
 
 /* Please leave the Splash screen stuff in working order in DOSBox. We spend a lot of time making DOSBox. */
 	SDL_Surface* splash_surf = SDL_CreateRGBSurface(SDL_SWSURFACE, 640, 400, 32, rmask, gmask, bmask, 0);
+#if defined(PANDORY_DX)
+	if (splash_surf && !getenv("PANDORY_DIR")) {
+#else
 	if (splash_surf) {
+#endif
 		SDL_FillRect(splash_surf, NULL, SDL_MapRGB(splash_surf->format, 0, 0, 0));
 
 		Bit8u* tmpbufp = new Bit8u[640*400*3];
@@ -1451,6 +1472,13 @@ void GFX_Events() {
 	last_check = current_check;
 #endif
 
+#if defined(PANDORY_DX)
+	/* every emulated millisecond is too often: each poll reads the input devices */
+	static Bit32u pandory_last_poll = 0;
+	Bit32u pandory_now = GetTicks();
+	if (pandory_now - pandory_last_poll < 4) return;
+	pandory_last_poll = pandory_now;
+#endif
 	SDL_Event event;
 #if defined (REDUCE_JOYSTICK_POLLING)
 	static int poll_delay = 0;
@@ -1462,6 +1490,9 @@ void GFX_Events() {
 	}
 #endif
 	while (SDL_PollEvent(&event)) {
+#if defined(PANDORY_DX)
+		if (PANDORY_Event(&event)) continue;
+#endif
 #if SDL_XORG_FIX
 		// Special code for broken SDL with Xorg 1.20.1, where pairs of inputfocus gain and loss events are generated
 		// when locking the mouse in windowed mode.
@@ -1593,6 +1624,9 @@ void GFX_Events() {
 			MAPPER_CheckEvent(&event);
 		}
 	}
+#if defined(PANDORY_DX)
+	PANDORY_AfterEvents();
+#endif
 }
 
 #if defined (WIN32)
@@ -1843,6 +1877,9 @@ static void erasemapperfile() {
 
 //extern void UI_Init(void);
 int main(int argc, char* argv[]) {
+#if defined(PANDORY_DX)
+	PANDORY_Launch(&argc,&argv);
+#endif
 	try {
 		CommandLine com_line(argc,argv);
 		Config myconf(&com_line);
@@ -2045,6 +2082,9 @@ int main(int argc, char* argv[]) {
 		/* Init the keyMapper */
 		MAPPER_Init();
 		if (control->cmdline->FindExist("-startmapper")) MAPPER_RunInternal();
+#if defined(PANDORY_DX)
+		PANDORY_Start();
+#endif
 		/* Start up main machine */
 		control->StartUp();
 		/* Shutdown everything */
@@ -2077,7 +2117,11 @@ int main(int argc, char* argv[]) {
 	SDL_ShowCursor(SDL_ENABLE);
 
 	SDL_Quit();//Let's hope sdl will quit as well when it catches an exception
+#if defined(PANDORY_DX)
+	return PANDORY_Finish();
+#else
 	return 0;
+#endif
 }
 
 void GFX_GetSize(int &width, int &height, bool &fullscreen) {

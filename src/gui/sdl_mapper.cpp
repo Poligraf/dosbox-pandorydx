@@ -36,6 +36,9 @@
 #include "joystick.h"
 #include "support.h"
 #include "mapper.h"
+#if defined(PANDORY_DX)
+#include "pandory.h"
+#endif
 #include "setup.h"
 
 enum {
@@ -2291,6 +2294,9 @@ void MAPPER_UpdateJoysticks(void) {
 	for (Bitu i=0; i<mapper.sticks.num_groups; i++) {
 		mapper.sticks.stick[i]->UpdateJoystick();
 	}
+#if defined(PANDORY_DX)
+	PANDORY_ApplyJoystick();
+#endif
 }
 #endif
 
