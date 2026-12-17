@@ -708,7 +708,7 @@ static void tick(void) {
 			        prof_present / (s * 10.0), prof_mix / (s * 10.0),
 			        (int)CPU_CycleMax, CPU_CycleAutoAdjust ? " (max)" : "");
 			prof_ticks = prof_pictures = 0;
-			prof_present = 0;
+			prof_present = prof_mix = 0;
 			prof_since = now;
 		}
 	}
@@ -724,7 +724,16 @@ static void apply_section(const char * section, const string & line) {
 	s->ExecuteInit(false);
 }
 
+#ifdef PANDORY_PGO_TRAIN
+/* Only in the instrumented build that makes the profile for a PGO build: SIGTERM ends the run in the normal way, so the
+ * profile data is written. */
+static void pgo_term(int) { exit(0); }
+#endif
+
 void PANDORY_Start(void) {
+#ifdef PANDORY_PGO_TRAIN
+	signal(SIGTERM, pgo_term);
+#endif
 	if (!prof.cycles.empty()) apply_section("cpu", "cycles=" + prof.cycles);
 	if (!prof.core.empty()) apply_section("cpu", "core=" + prof.core);
 	if (!prof.frameskip.empty()) apply_section("render", "frameskip=" + prof.frameskip);

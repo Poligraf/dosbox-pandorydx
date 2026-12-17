@@ -14,3 +14,17 @@ What differs from upstream (all under `PANDORY_DX`, except the cache flush):
 * `risc_armv4le-common.h`: the instruction cache is flushed with `__builtin___clear_cache`.
 
 Test: `ports/pandory/tests/logic_test.cpp` (Start filter, DOS names).
+
+## Profile-guided build (PGO)
+
+The release binary is built with the profile of five DOS games (Beneath a Steel Sky, Doom, Duke Nukem 3D, Tyrian, Quake:
+free or shareware, not in the repo). Steps, all in the same build path (`/opt/pandorydx/ports/dosbox/build`), because the
+profile files are named after the object files' paths:
+
+    PGO=generate PGO_DIR=<folder> sh ports/pandory/build.sh <toolchain> <sdl12-compat> <build>
+    sh ports/pandory/pgo/train.sh <build>/bin/dosbox.unstripped <games folder> <work folder> 240
+    rm -rf <build>; PGO=use PGO_DIR=<folder> sh ports/pandory/build.sh <toolchain> <sdl12-compat> <build>
+
+`train.sh` runs each game's title and demo screens under qemu and ends it with SIGTERM, which the instrumented build
+(`-DPANDORY_PGO_TRAIN`) turns into a normal exit so the profile is written. Without `PGO=` the build is the plain one.
+The speed gain is not measured (qemu cannot show it); the device's `profile:` lines will.

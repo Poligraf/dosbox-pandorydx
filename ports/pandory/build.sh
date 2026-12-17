@@ -21,6 +21,14 @@ CFG
 chmod +x "$OUT/tools/sdl-config"
 ARCH="-mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard"
 COMMON="$ARCH -O3 -fsigned-char -fno-strict-aliasing -DPANDORY_DX=1"
+# Profile-guided build (see README.md): PGO=generate PGO_DIR=<folder>, then PGO=use PGO_DIR=<folder> in a build folder
+# with the same path (the profile files are named after the object files' paths).
+case "${PGO:-}" in
+  generate) PGOF="-fprofile-generate=$PGO_DIR -DPANDORY_PGO_TRAIN";;
+  use) PGOF="-fprofile-use=$PGO_DIR -fprofile-correction -Wno-error=coverage-mismatch -Wno-coverage-mismatch";;
+  *) PGOF="";;
+esac
+COMMON="$COMMON $PGOF"
 cd "$OUT"
 # configure through a relative link, so no build-machine path ends up in the binary (assert's __FILE__)
 ln -sfn "$SRC" srcdir
@@ -29,7 +37,7 @@ if [ ! -f Makefile ]; then
     --disable-sdltest --disable-alsatest --disable-opengl --disable-debug \
     CC="$TC-gcc" CXX="$TC-g++" RANLIB="$TC-ranlib" AR="$TC-ar" STRIP="$TC-strip" \
     CFLAGS="$COMMON" CXXFLAGS="$COMMON" \
-    LDFLAGS="-L$LIBS_DEV -Wl,-rpath-link,$LIBS_DEV -Wl,--allow-shlib-undefined" \
+    LDFLAGS="$PGOF -L$LIBS_DEV -Wl,-rpath-link,$LIBS_DEV -Wl,--allow-shlib-undefined" \
     ac_cv_header_png_h=no ac_cv_lib_png_png_get_io_ptr=no ac_cv_header_SDL_net_h=no ac_cv_header_SDL_sound_h=no \
     ac_cv_header_alsa_asoundlib_h=no ac_cv_lib_X11_main=no
   # Upstream only enables the recompiling CPU core on x86; the ARM back end is in the tree.

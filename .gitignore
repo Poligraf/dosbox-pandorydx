@@ -1,0 +1,5 @@
+build/
+*.gcda
+configure~
+config.h.in~
+autom4te.cache/
