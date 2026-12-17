@@ -1031,7 +1031,7 @@ static void run_menu(bool osk_only) {
 	}
 	if (prof.cycles != before.cycles) apply_section("cpu", "cycles=" + (prof.cycles.empty() ? string("auto") : prof.cycles));
 	if (prof.core != before.core) apply_section("cpu", "core=" + (prof.core.empty() ? string("auto") : prof.core));
-	if (prof.frameskip != before.frameskip) apply_section("render", "frameskip=" + (prof.frameskip.empty() ? string("0") : prof.frameskip));
+	if (prof.frameskip != before.frameskip) apply_section("render", "frameskip=" + (prof.frameskip.empty() ? string("1") : prof.frameskip));
 	GFX_ResetScreen();
 	CPU_Reset_AutoAdjust();
 	profile_restart();		/* the time in the menu is not the game's */

@@ -34,7 +34,8 @@ THE MENU
   Each game remembers its own settings; each of the three layouts keeps its own changes.
   CPU speed: change this if a game runs too fast or too slow.
   Volume: starts at 10% because the cabinet is usually at full volume.
-  Also: CPU core, frame skip, next disk / CD, back to the game list, Quit DOSBox.
+  Frame skip: on by default (1 = every second picture is skipped; 0 turns it off in the menu).
+  Also: CPU core, next disk / CD, back to the game list, Quit DOSBox.
 
 ON-SCREEN KEYBOARD (to answer Y/N, type a name or a DOS command)
   A add a key    B erase    C send and press Enter    D or Start send    Select close
