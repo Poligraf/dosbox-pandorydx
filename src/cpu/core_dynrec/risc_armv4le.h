@@ -24,8 +24,14 @@
 #include "risc_armv4le-common.h"
 
 // choose your destiny:
+#if defined(PANDORY_DX) && defined(PANDORY_DYNREC_O3)
+#include "risc_armv4le-o3.h"		/* ARM-mode code for the Cortex-A7 */
+#elif defined(PANDORY_DX) && defined(PANDORY_DYNREC_S3)
+#include "risc_armv4le-s3.h"
+#else
 #include "risc_armv4le-thumb-niw.h"
 //#include "risc_armv4le-thumb-iw.h"
 //#include "risc_armv4le-thumb.h"
 //#include "risc_armv4le-s3.h"
 //#include "risc_armv4le-o3.h"
+#endif

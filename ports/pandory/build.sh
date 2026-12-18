@@ -28,6 +28,8 @@ case "${PGO:-}" in
   use) PGOF="-fprofile-use=$PGO_DIR -fprofile-correction -Wno-error=coverage-mismatch -Wno-coverage-mismatch";;
   *) PGOF="";;
 esac
+# DYNREC=o3 (default: ARM-mode code from the recompiling CPU core), s3, or thumb (upstream's Thumb back end)
+case "${DYNREC:-o3}" in o3) PGOF="$PGOF -DPANDORY_DYNREC_O3";; s3) PGOF="$PGOF -DPANDORY_DYNREC_S3";; esac
 COMMON="$COMMON $PGOF"
 cd "$OUT"
 # configure through a relative link, so no build-machine path ends up in the binary (assert's __FILE__)

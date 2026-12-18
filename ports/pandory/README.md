@@ -28,3 +28,11 @@ profile files are named after the object files' paths:
 `train.sh` runs each game's title and demo screens under qemu and ends it with SIGTERM, which the instrumented build
 (`-DPANDORY_PGO_TRAIN`) turns into a normal exit so the profile is written. Without `PGO=` the build is the plain one.
 The speed gain is not measured (qemu cannot show it); the device's `profile:` lines will.
+
+## Recompiler back end
+
+`build.sh` builds the recompiling CPU core (used in protected mode) with the ARM-mode back end `risc_armv4le-o3.h`
+(`DYNREC=o3`, the default) instead of upstream's Thumb one (`DYNREC=thumb`). Under qemu, with fixed cycles, Doom ran about
+25% and Quake about 35% faster with it; Duke the same. One run of BASS stopped with `Exit to error: INT:Gate Selector points
+to illegal descriptor` (once in about 8 runs, not seen again): if a game stops like that, rebuild with `DYNREC=thumb` and compare.
+The PGO profile must be made with the same back end as the build that uses it.
